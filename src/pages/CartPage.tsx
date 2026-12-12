@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { AnimatePresence, m } from 'motion/react'
 import { ShoppingBag } from 'lucide-react'
 import { CartLine } from '@/components/cart/CartLine'
 import { FreeShippingNote, SummaryRows } from '@/components/cart/CartSummary'
@@ -44,11 +45,13 @@ export default function CartPage() {
       </p>
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <ul className="divide-y divide-light-grey border-y border-light-grey lg:col-span-8">
-          {cart.items.map((item) => (
-            <li key={item.key}>
-              <CartLine item={item} />
-            </li>
-          ))}
+          <AnimatePresence initial={false}>
+            {cart.items.map((item) => (
+              <m.li key={item.key} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="overflow-hidden">
+                <CartLine item={item} />
+              </m.li>
+            ))}
+          </AnimatePresence>
         </ul>
         <aside className="lg:col-span-4" aria-labelledby="summary-title">
           <div className="grid gap-6 bg-white p-6 lg:sticky lg:top-24">

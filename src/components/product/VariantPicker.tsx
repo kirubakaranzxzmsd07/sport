@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { CircleAlert } from 'lucide-react'
 import type { Colour } from '@/types'
@@ -44,16 +45,18 @@ type SizeSelectorProps = {
   onChange: (size: string) => void
   stockOf: (size: string) => number
   error?: string
+  action?: ReactNode // shown at the right of the Size label, e.g. the size guide
 }
 
 // Sold-out sizes can't be picked, so an unavailable variant never reaches the cart
-export function SizeSelector({ sizes, value, onChange, stockOf, error }: SizeSelectorProps) {
+export function SizeSelector({ sizes, value, onChange, stockOf, error, action }: SizeSelectorProps) {
   const id = useId()
   return (
-    <fieldset aria-describedby={error ? `${id}-error` : undefined}>
+    <fieldset aria-describedby={error ? `${id}-error` : undefined} className="relative">
       <legend className="text-sm font-medium">
         Size{value && <span className="font-normal text-muted">: {value}</span>}
       </legend>
+      {action && <div className="absolute -top-0.5 right-0">{action}</div>}
       <div className="mt-3 flex flex-wrap gap-2">
         {sizes.map((size) => {
           const soldOut = stockOf(size) === 0

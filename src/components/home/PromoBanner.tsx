@@ -3,6 +3,9 @@ import { ProductArt } from '@/components/product/ProductArt'
 import { buttonStyles } from '@/components/ui/buttonStyles'
 import { Container } from '@/components/ui/Container'
 import { Reveal } from '@/components/ui/Reveal'
+import { sitePhoto } from '@/utils/sitePhotos'
+
+const photo = sitePhoto('promo')
 
 export function PromoBanner() {
   return (
@@ -17,9 +20,15 @@ export function PromoBanner() {
               Shop football
             </Link>
           </div>
-          <div className="relative min-h-72 bg-orange md:min-h-96" aria-hidden="true">
-            <ProductArt kind="ball" color="#f1f1ee" bare className="absolute top-[8%] right-[4%] w-[52%]" />
-            <ProductArt kind="boot" color="#1d1f21" bare className="absolute bottom-[-6%] left-[2%] w-[78%] -rotate-12" />
+          <div className="group relative min-h-72 overflow-hidden bg-orange md:min-h-96" aria-hidden="true">
+            {photo ? (
+              <img src={photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            ) : (
+              <>
+                <ProductArt kind="ball" color="#f1f1ee" bare className="absolute top-[8%] right-[4%] w-[52%] transition-transform duration-700 ease-out group-hover:rotate-45" />
+                <ProductArt kind="boot" color="#1d1f21" bare className="absolute bottom-[-6%] left-[2%] w-[78%] -rotate-12 transition-transform duration-500 ease-out group-hover:-translate-y-3 group-hover:-rotate-6" />
+              </>
+            )}
           </div>
         </Reveal>
       </Container>

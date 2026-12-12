@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 
 export function AdminHeader({ title, text, actions }: { title: string; text?: string; actions?: ReactNode }) {
@@ -13,10 +13,19 @@ export function AdminHeader({ title, text, actions }: { title: string; text?: st
   )
 }
 
-export function StatCard({ label, value, note }: { label: string; value: string; note?: ReactNode }) {
+type StatCardProps = { label: string; value: string; note?: ReactNode; icon?: ComponentType<{ className?: string }> }
+
+export function StatCard({ label, value, note, icon: Icon }: StatCardProps) {
   return (
-    <div className="border border-light-grey bg-white p-5">
-      <p className="text-sm text-muted">{label}</p>
+    <div className="border border-light-grey bg-white p-5 transition-shadow duration-300 hover:shadow-[0_8px_24px_-12px_rgb(23_26_28/0.2)]">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted">{label}</p>
+        {Icon && (
+          <span className="grid size-9 place-items-center rounded-full bg-muted-orange text-charcoal" aria-hidden="true">
+            <Icon className="size-4.5" />
+          </span>
+        )}
+      </div>
       <p className="mt-3 font-heading text-h2">{value}</p>
       {note && <p className="mt-2 text-sm text-muted">{note}</p>}
     </div>

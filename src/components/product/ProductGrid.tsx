@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { m } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import type { Product } from '@/types'
@@ -9,9 +10,15 @@ export function ProductGrid({ products, className }: { products: Product[]; clas
   return (
     <ul className={cn('grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4', className)}>
       {products.map((p, i) => (
-        <li key={p.id}>
+        // Cards rise in one after another when the list changes (new page, filter or sort)
+        <m.li
+          key={p.id}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04, ease: 'easeOut' }}
+        >
           <ProductCard product={p} priority={i < 2} />
-        </li>
+        </m.li>
       ))}
     </ul>
   )

@@ -6,6 +6,7 @@ import type {
   Address,
   CheckoutInput,
   CheckoutItem,
+  Order,
   OrderStatus,
   Product,
   ProductInput,
@@ -17,6 +18,7 @@ import type {
 import { formatPrice, slugify } from '@/utils/format'
 import { POLICY } from '@/utils/site'
 import { COUPONS, createSampleData } from './data'
+import { addPhotos } from './photos'
 
 type Db = ReturnType<typeof createSampleData>
 type Ctx = { params: Record<string, string>; query: URLSearchParams; body: Record<string, unknown>; key: string }
@@ -222,7 +224,25 @@ function stats() {
     salesByDay,
     recentOrders: db.orders.slice(0, 6),
     lowStock: lowStock.slice(0, 6),
+    topProducts: topProducts(live),
+    ordersByStatus: (['placed', 'packed', 'shipped', 'delivered', 'cancelled'] as const).map((status) => ({
+      status,
+      count: db.orders.filter((o) => o.status === status).length,
+    })),
   }
+}
+
+// Best sellers by units sold, from orders that weren't cancelled
+function topProducts(orders: Order[]) {
+  const totals = new Map<string, { name: string; slug: string; units: number; revenue: number }>()
+  for (const line of orders.flatMap((o) => o.items)) {
+    const slug = db.products.find((p) => p.id === line.productId)?.slug ?? ''
+    const row = totals.get(line.productId) ?? { name: line.name, slug, units: 0, revenue: 0 }
+    row.units += line.quantity
+    row.revenue += line.price * line.quantity
+    totals.set(line.productId, row)
+  }
+  return [...totals.values()].sort((a, b) => b.units - a.units).slice(0, 5)
 }
 
 function signIn(user: User) {
@@ -445,7 +465,7 @@ export async function mockAdapter(config: InternalAxiosRequestConfig): Promise<A
     const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : {}
     const key = String(config.headers?.['Idempotency-Key'] ?? '')
     const data = found.handler({ params: found.params, query: url.searchParams, body, key })
-    return respond(200, structuredClone(data ?? null))
+    return respond(200, structuredClone(addPhotos(data ?? null)))
   } catch (error) {
     if (!(error instanceof HttpError)) throw error
     const code = error.status >= 500 ? AxiosError.ERR_BAD_RESPONSE : AxiosError.ERR_BAD_REQUEST

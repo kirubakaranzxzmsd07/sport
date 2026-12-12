@@ -55,7 +55,7 @@ export function FreeShippingNote({ subtotal }: { subtotal: number }) {
         )}
       </p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-grey" aria-hidden="true">
-        <div className="h-full bg-orange" style={{ width: `${Math.min(100, (subtotal / POLICY.freeShippingFrom) * 100)}%` }} />
+        <div className="h-full bg-orange transition-[width] duration-500 ease-out" style={{ width: `${Math.min(100, (subtotal / POLICY.freeShippingFrom) * 100)}%` }} />
       </div>
     </div>
   )

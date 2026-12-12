@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState, FormError } from '@/components/feedback/ErrorState'
 import { TableSkeleton } from '@/components/feedback/Skeletons'
 import { ProductImage } from '@/components/product/ProductImage'
+import { photosOf } from '@/utils/images'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { buttonStyles } from '@/components/ui/buttonStyles'
@@ -91,7 +92,7 @@ export default function ProductsPage() {
                     <Td>
                       <div className="flex items-center gap-3">
                         <div className="w-10 shrink-0">
-                          <ProductImage kind={p.kind} images={p.images} name={p.name} colorHex={p.colors[0].hex} decorative sizes="40px" className="aspect-[4/5]" />
+                          <ProductImage kind={p.kind} images={photosOf(p, p.colors[0].name)} name={p.name} colorHex={p.colors[0].hex} decorative sizes="40px" className="aspect-[4/5]" />
                         </div>
                         <div>
                           <p className="font-medium">

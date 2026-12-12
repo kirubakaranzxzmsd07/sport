@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/Button'
 import { QuantityInput } from '@/components/ui/QuantityInput'
 import { useCart, useUi } from '@/store/shop'
 import type { Product } from '@/types'
+import { flyToCart } from '@/utils/flyToCart'
+import { photosOf } from '@/utils/images'
 import { MAX_QUANTITY } from '@/utils/site'
+import { SizeGuide } from './SizeGuide'
 import { WishlistButton } from './WishlistButton'
 import { ColorSwatches, SizeSelector, StockStatus } from './VariantPicker'
 
@@ -38,7 +41,7 @@ export function BuyBox({ product, color, onColorChange, compact = false, onAdded
     if (size && stockOf(size, next) === 0) setSize(product.sizes.length === 1 ? product.sizes[0] : '')
   }
 
-  function addToCart(goToCheckout: boolean) {
+  function addToCart(goToCheckout: boolean, from?: Element) {
     if (!size) return setError('Select a size')
     if (!stock) return setError('This size is out of stock. Choose another size.')
     cart.add({
@@ -48,7 +51,7 @@ export function BuyBox({ product, color, onColorChange, compact = false, onAdded
       name: product.name,
       brand: product.brand,
       kind: product.kind,
-      image: product.images[0],
+      image: photosOf(product, color)[0],
       color,
       colorHex: hex,
       size,
@@ -61,7 +64,9 @@ export function BuyBox({ product, color, onColorChange, compact = false, onAdded
     if (goToCheckout) return navigate('/checkout')
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
-    setCartOpen(true)
+    // Let the dot reach the cart icon before the cart opens
+    const flying = from ? flyToCart(from, hex) : false
+    setTimeout(() => setCartOpen(true), flying ? 750 : 0)
   }
 
   return (
@@ -74,6 +79,7 @@ export function BuyBox({ product, color, onColorChange, compact = false, onAdded
       />
       <SizeSelector
         sizes={product.sizes}
+        action={!compact && <SizeGuide sizes={product.sizes} />}
         value={size}
         stockOf={stockOf}
         error={error}
@@ -89,7 +95,7 @@ export function BuyBox({ product, color, onColorChange, compact = false, onAdded
       </div>
       <div className="grid gap-3">
         <div className="flex gap-3">
-          <Button size="lg" className="flex-1" onClick={() => addToCart(false)} disabled={soldOut}>
+          <Button size="lg" className="flex-1" onClick={(e) => addToCart(false, e.currentTarget)} disabled={soldOut}>
             <AnimatePresence mode="wait" initial={false}>
               <m.span
                 key={added ? 'added' : 'add'}

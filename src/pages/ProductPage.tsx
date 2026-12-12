@@ -17,6 +17,7 @@ import { useCategories, useProduct, useRelated } from '@/hooks/useProducts'
 import type { Product } from '@/types'
 import { statusOf } from '@/utils/errors'
 import { formatPrice } from '@/utils/format'
+import { photosOf } from '@/utils/images'
 import { POLICY, SITE_URL } from '@/utils/site'
 
 export default function ProductPage() {
@@ -58,7 +59,7 @@ function ProductDetails({ product }: { product: Product }) {
     description: product.description,
     brand: { '@type': 'Brand', name: product.brand },
     sku: product.variants[0]?.sku,
-    image: product.images,
+    image: photosOf(product, color),
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/products/${product.slug}`,
@@ -90,7 +91,7 @@ function ProductDetails({ product }: { product: Product }) {
 
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <Gallery product={product} colorHex={hex} />
+            <Gallery product={product} color={color} colorHex={hex} />
           </div>
           <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
             <p className="font-heading text-eyebrow text-muted uppercase">{product.brand}</p>

@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { AlertTriangle, IndianRupee, ShoppingBag, Users } from 'lucide-react'
 import { getStats } from '@/api/admin'
 import { AdminHeader, Panel, StatCard, Table, Td, Th } from '@/components/admin/AdminUi'
+import { BarList } from '@/components/admin/BarList'
 import { SalesChart } from '@/components/admin/SalesChart'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { StatCardSkeleton, TableSkeleton } from '@/components/feedback/Skeletons'
@@ -10,6 +12,7 @@ import { Seo } from '@/components/ui/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/utils/cn'
 import { formatDate, formatPrice } from '@/utils/format'
+import { STATUS } from '@/utils/orders'
 
 // Every figure here comes from the API. Nothing is estimated on this page.
 export default function OverviewPage() {
@@ -47,6 +50,7 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total sales"
+          icon={IndianRupee}
           value={formatPrice(s.totalSales)}
           note={
             <>
@@ -55,10 +59,11 @@ export default function OverviewPage() {
             </>
           }
         />
-        <StatCard label="Total orders" value={s.totalOrders.toLocaleString('en-IN')} note="Including cancelled orders" />
-        <StatCard label="Total customers" value={s.totalCustomers.toLocaleString('en-IN')} note="Registered accounts" />
+        <StatCard label="Total orders" icon={ShoppingBag} value={s.totalOrders.toLocaleString('en-IN')} note="Including cancelled orders" />
+        <StatCard label="Total customers" icon={Users} value={s.totalCustomers.toLocaleString('en-IN')} note="Registered accounts" />
         <StatCard
           label="Low-stock variants"
+          icon={AlertTriangle}
           value={s.lowStockCount.toLocaleString('en-IN')}
           note={
             <Link to="/admin/inventory" className="font-medium text-charcoal underline underline-offset-4">
@@ -73,6 +78,25 @@ export default function OverviewPage() {
           <SalesChart data={s.salesByDay} />
         </div>
       </Panel>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Panel title="Best sellers">
+          {s.topProducts.length === 0 ? (
+            <p className="p-5 text-sm text-muted">No sales yet.</p>
+          ) : (
+            <BarList
+              label="Units sold by product"
+              rows={s.topProducts.map((p) => ({ label: p.name, value: p.units, display: `${p.units} sold · ${formatPrice(p.revenue)}` }))}
+            />
+          )}
+        </Panel>
+        <Panel title="Orders by status">
+          <BarList
+            label="Number of orders by status"
+            rows={s.ordersByStatus.map((o) => ({ label: STATUS[o.status].label, value: o.count, display: o.count.toLocaleString('en-IN') }))}
+          />
+        </Panel>
+      </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-8">

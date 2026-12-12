@@ -14,7 +14,7 @@ export type ProductKind =
   | 'mat'
   | 'socks'
 
-export type Colour = { name: string; hex: string }
+export type Colour = { name: string; hex: string; images?: string[] } // images: photos of this colour
 
 export type Variant = { sku: string; color: string; size: string; stock: number }
 
@@ -154,6 +154,8 @@ export type AdminStats = {
   salesByDay: { date: string; total: number }[]
   recentOrders: Order[]
   lowStock: LowStockItem[]
+  topProducts: { name: string; slug: string; units: number; revenue: number }[]
+  ordersByStatus: { status: OrderStatus; count: number }[]
 }
 
 export type Customer = { id: string; name: string; email: string; orders: number; spent: number; createdAt: string }

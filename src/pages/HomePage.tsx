@@ -3,6 +3,7 @@ import { CategoryGrid } from '@/components/home/CategoryGrid'
 import { Hero } from '@/components/home/Hero'
 import { ProductSection } from '@/components/home/ProductSection'
 import { PromoBanner } from '@/components/home/PromoBanner'
+import { Ticker } from '@/components/home/Ticker'
 import { ValueProps } from '@/components/home/ValueProps'
 import { Seo } from '@/components/ui/Seo'
 
@@ -14,6 +15,7 @@ export default function HomePage() {
     <>
       <Seo description="Running, football, cricket, badminton and training gear: footwear, apparel and equipment, delivered across India." />
       <Hero />
+      <Ticker />
       <CategoryGrid />
       <ProductSection eyebrow="Handpicked" title="Featured" query={{ featured: true, pageSize: 8 }} link={{ to: '/shop', label: 'Shop all' }} />
       <ProductSection eyebrow="Most popular" title="Best sellers" layout="grid" query={{ sort: 'popular', pageSize: 4 }} link={{ to: '/shop?sort=popular', label: 'View all' }} />

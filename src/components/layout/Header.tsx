@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import { m } from 'motion/react'
 import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { buttonStyles } from '@/components/ui/buttonStyles'
 import { Container } from '@/components/ui/Container'
 import { Logo } from '@/components/ui/Logo'
 import { CartDrawer } from '@/components/cart/CartDrawer'
+import { CartFly } from '@/components/cart/CartFly'
 import { useMe } from '@/hooks/useAuth'
 import { useCart, useUi, useWishlist } from '@/store/shop'
 import { cn } from '@/utils/cn'
@@ -13,11 +15,17 @@ import { NAV, SITE_NAME } from '@/utils/site'
 import { MobileNav } from './MobileNav'
 import { SearchBar } from './SearchBar'
 
-function Count({ value }: { value: number }) {
+// `bump` changes when something lands in the cart, which makes the badge pop
+function Count({ value, bump = 0 }: { value: number; bump?: number }) {
   return (
-    <span className="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-orange px-1 text-xs leading-none font-bold text-charcoal">
+    <m.span
+      key={bump}
+      initial={{ scale: bump ? 1.7 : 1 }}
+      animate={{ scale: 1 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 12 }}
+      className="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-orange px-1 text-xs leading-none font-bold text-charcoal">
       {value}
-    </span>
+    </m.span>
   )
 }
 
@@ -28,6 +36,8 @@ export function Header() {
   const { ids } = useWishlist()
   const { setCartOpen } = useUi()
   const { data: user } = useMe()
+  const cartRef = useRef<HTMLSpanElement>(null)
+  const [bump, setBump] = useState(0)
   const icon = 'size-6'
 
   return (
@@ -70,10 +80,12 @@ export function Header() {
               <Heart className={icon} strokeWidth={1.75} aria-hidden="true" />
               {ids.length > 0 && <Count value={ids.length} />}
             </Link>
-            <Button variant="ghost" size="icon" className="relative -mr-3" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} items`}>
-              <ShoppingBag className={icon} strokeWidth={1.75} aria-hidden="true" />
-              {count > 0 && <Count value={count} />}
-            </Button>
+            <span ref={cartRef} className="-mr-3">
+              <Button variant="ghost" size="icon" className="relative" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} items`}>
+                <ShoppingBag className={icon} strokeWidth={1.75} aria-hidden="true" />
+                {count > 0 && <Count value={count} bump={bump} />}
+              </Button>
+            </span>
           </div>
         </Container>
         {searchOpen && (
@@ -84,6 +96,7 @@ export function Header() {
       </header>
       <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} />
       <CartDrawer />
+      <CartFly target={cartRef} onLand={() => setBump((n) => n + 1)} />
     </>
   )
 }

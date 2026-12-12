@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { AnimatePresence, m } from 'motion/react'
 import { Eye } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Price } from '@/components/ui/Price'
 import type { Product } from '@/types'
+import { cn } from '@/utils/cn'
 import { discountPercent } from '@/utils/format'
+import { photosOf } from '@/utils/images'
 import { ProductImage } from './ProductImage'
 import { QuickView } from './QuickView'
 import { WishlistButton } from './WishlistButton'
@@ -14,18 +17,29 @@ const NEW_SINCE = Date.now() - 30 * 86_400_000
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const [quickView, setQuickView] = useState(false)
-  const colour = product.colors[0]
+  const [colour, setColour] = useState(product.colors[0])
   const discount = product.originalPrice && product.originalPrice > product.price ? discountPercent(product.price, product.originalPrice) : 0
   const isNew = new Date(product.createdAt).getTime() > NEW_SINCE
-  const image = { kind: product.kind, images: product.images, name: product.name, colorHex: colour.hex }
+  const image = { kind: product.kind, images: photosOf(product, colour.name), name: product.name, colorHex: colour.hex }
 
   return (
-    <article className="group relative flex h-full flex-col bg-white">
-      <div className="relative aspect-[4/5] overflow-hidden">
-        <ProductImage {...image} priority={priority} />
-        <div className="absolute inset-0 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
-          <ProductImage {...image} view={1} decorative />
-        </div>
+    <article className="group relative flex h-full flex-col bg-white transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgb(23_26_28/0.25)]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-light-grey">
+        <AnimatePresence initial={false}>
+          <m.div
+            key={colour.name}
+            className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <ProductImage {...image} priority={priority} />
+            <div className="absolute inset-0 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
+              <ProductImage {...image} view={1} decorative />
+            </div>
+          </m.div>
+        </AnimatePresence>
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {discount > 0 && <Badge tone="sale">−{discount}%</Badge>}
           {isNew && <Badge tone="new">New</Badge>}
@@ -48,14 +62,25 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </Link>
         </h3>
         <Price amount={product.price} originalPrice={product.originalPrice} showDiscount={false} className="mt-2" />
-        <div className="mt-auto flex items-center gap-1.5 pt-3" aria-hidden="true">
+        {/* Colour dots sit above the card link, so tapping one switches the picture */}
+        <div className="relative z-10 mt-auto -ml-1.5 flex items-center pt-2" role="group" aria-label={`${product.name} colours`}>
           {product.colors.map((c) => (
-            <span key={c.name} className="size-3 rounded-full border border-steel" style={{ backgroundColor: c.hex }} />
+            <button
+              key={c.name}
+              type="button"
+              onClick={() => setColour(c)}
+              onMouseEnter={() => setColour(c)}
+              aria-pressed={colour.name === c.name}
+              aria-label={`Show ${c.name}`}
+              className="grid size-7 cursor-pointer place-items-center"
+            >
+              <span
+                className={cn('size-3.5 rounded-full border border-steel transition-shadow', colour.name === c.name && 'ring-2 ring-charcoal ring-offset-2')}
+                style={{ backgroundColor: c.hex }}
+              />
+            </button>
           ))}
         </div>
-        <p className="sr-only">
-          {product.colors.length} {product.colors.length === 1 ? 'colour' : 'colours'}: {product.colors.map((c) => c.name).join(', ')}
-        </p>
       </div>
       <QuickView product={product} open={quickView} onClose={() => setQuickView(false)} />
     </article>

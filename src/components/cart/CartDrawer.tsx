@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { AnimatePresence, m } from 'motion/react'
 import { ShoppingBag } from 'lucide-react'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { buttonStyles } from '@/components/ui/buttonStyles'
@@ -38,11 +39,13 @@ export function CartDrawer() {
             <FreeShippingNote subtotal={cart.subtotal} />
           </div>
           <ul className="divide-y divide-light-grey px-5">
-            {cart.items.map((item) => (
-              <li key={item.key}>
-                <CartLine item={item} compact onNavigate={close} />
-              </li>
-            ))}
+            <AnimatePresence initial={false}>
+              {cart.items.map((item) => (
+                <m.li key={item.key} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="overflow-hidden">
+                  <CartLine item={item} compact onNavigate={close} />
+                </m.li>
+              ))}
+            </AnimatePresence>
           </ul>
         </>
       ) : (

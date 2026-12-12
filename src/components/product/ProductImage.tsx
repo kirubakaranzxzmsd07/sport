@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ProductKind } from '@/types'
 import { cn } from '@/utils/cn'
 import { imageSrcSet, imageUrl } from '@/utils/images'
@@ -16,7 +17,7 @@ type ProductImageProps = {
 }
 
 // A real photo when the product has one (responsive sizes, lazy unless it's the main image),
-// otherwise the drawn placeholder art
+// otherwise, or if the photo fails to load, the drawn placeholder art
 export function ProductImage({
   kind,
   images,
@@ -28,10 +29,13 @@ export function ProductImage({
   decorative = false,
   className,
 }: ProductImageProps) {
+  const [failed, setFailed] = useState('')
   const src = images[view] ?? images[0]
   const alt = decorative ? '' : name
 
-  if (!src) return <ProductArt kind={kind} color={colorHex} view={view} label={alt} className={cn('size-full', className)} />
+  if (!src || src === failed) {
+    return <ProductArt kind={kind} color={colorHex} view={view} label={alt} className={cn('size-full', className)} />
+  }
 
   return (
     <img
@@ -44,6 +48,8 @@ export function ProductImage({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
+      draggable={false}
+      onError={() => setFailed(src)}
       className={cn('size-full bg-light-grey object-cover', className)}
     />
   )
