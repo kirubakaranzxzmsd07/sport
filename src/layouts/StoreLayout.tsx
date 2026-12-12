@@ -4,6 +4,7 @@ import { m } from 'motion/react'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
 import { PageSkeleton } from '@/components/feedback/Skeletons'
+import { BackToTop } from '@/components/layout/BackToTop'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { formatPrice } from '@/utils/format'
@@ -52,6 +53,7 @@ export function StoreLayout() {
         <PageFade />
       </main>
       <Footer />
+      <BackToTop />
     </div>
   )
 }

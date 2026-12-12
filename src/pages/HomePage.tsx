@@ -19,8 +19,22 @@ export default function HomePage() {
       <CategoryGrid />
       <ProductSection eyebrow="Handpicked" title="Featured" query={{ featured: true, pageSize: 8 }} link={{ to: '/shop', label: 'Shop all' }} />
       <ProductSection eyebrow="Most popular" title="Best sellers" layout="grid" query={{ sort: 'popular', pageSize: 4 }} link={{ to: '/shop?sort=popular', label: 'View all' }} />
-      <PromoBanner />
+      <PromoBanner
+        sport="football"
+        eyebrow="Football"
+        title="Built for match day"
+        text="Firm-ground boots, match balls and club jerseys for weekend leagues."
+        art="boot"
+      />
       <ProductSection eyebrow="Just landed" title="New arrivals" query={{ sort: 'newest', pageSize: 8 }} link={{ to: '/shop?sort=newest', label: 'View all' }} />
+      <PromoBanner
+        sport="cricket"
+        eyebrow="Cricket"
+        title="Ready for the new season"
+        text="English and Kashmir willow bats, leather balls and practice tees."
+        art="bat"
+        reverse
+      />
       <ValueProps />
       <Suspense fallback={<div className="surface-dark h-96" />}>
         <Newsletter />

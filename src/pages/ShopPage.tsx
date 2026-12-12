@@ -5,18 +5,21 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { ProductGridSkeleton } from '@/components/feedback/Skeletons'
 import { ActiveFilters, FilterPanel, type Filters } from '@/components/filters/FilterPanel'
+import { ProductArt } from '@/components/product/ProductArt'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Drawer } from '@/components/ui/Drawer'
 import { Pagination } from '@/components/ui/Pagination'
+import { Photo } from '@/components/ui/Photo'
 import { Select } from '@/components/ui/Select'
 import { Seo } from '@/components/ui/Seo'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCategories, useProducts } from '@/hooks/useProducts'
 import type { SortOption } from '@/types'
 import { cn } from '@/utils/cn'
+import { sitePhoto } from '@/utils/sitePhotos'
 import { PRICES } from '@/utils/site'
 
 const SORTS: { value: SortOption; label: string }[] = [
@@ -88,7 +91,9 @@ export default function ShopPage() {
     if (q !== text.trim()) setText(q)
   }
 
-  const categoryName = categories.data?.find((c) => c.slug === category)?.name
+  const categoryInfo = categories.data?.find((c) => c.slug === category)
+  const categoryName = categoryInfo?.name
+  const banner = category ? sitePhoto(`category-${category}`) : undefined
   const title = q ? `Results for “${q}”` : (categoryName ?? (filters.sale ? 'Sale' : 'All products'))
   const priceLabel = PRICES.find((p) => p.min === filters.minPrice && p.max === filters.maxPrice)?.label
   const chips = [
@@ -122,9 +127,21 @@ export default function ShopPage() {
       <Seo title={title} description={`Shop ${categoryName ?? 'sports gear'} online: footwear, apparel and equipment.`} />
       <Container className="py-8 md:py-10">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shop', to: categoryName ? '/shop' : undefined }, ...(categoryName ? [{ label: categoryName }] : [])]} />
-        <div className="mt-5">
-          <h1 className="font-heading text-h1">{title}</h1>
-          <p className="mt-2 text-muted" aria-live="polite">
+        {/* Category pages open with a photo banner when there is a photo for the sport */}
+        <div className={cn('mt-5', banner && 'surface-dark relative overflow-hidden px-6 pt-20 pb-6 md:px-10 md:pt-32 md:pb-8')}>
+          {banner && (
+            <>
+              <Photo
+                src={banner}
+                priority
+                className="absolute inset-0 size-full"
+                fallback={categoryInfo && <ProductArt kind={categoryInfo.kind} color="#f1f1ee" bare fit="meet" className="absolute inset-y-0 right-0 w-1/2" />}
+              />
+              <div className="absolute inset-0 bg-linear-to-r from-charcoal/90 via-charcoal/55 to-charcoal/10" aria-hidden="true" />
+            </>
+          )}
+          <h1 className={cn('relative font-heading text-h1', banner && 'uppercase')}>{title}</h1>
+          <p className={cn('relative mt-2', banner ? 'text-light-grey' : 'text-muted')} aria-live="polite">
             {products.data ? `${products.data.total} ${products.data.total === 1 ? 'product' : 'products'}` : ' '}
           </p>
         </div>

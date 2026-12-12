@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { ProductArt } from '@/components/product/ProductArt'
 import { Container } from '@/components/ui/Container'
+import { Photo } from '@/components/ui/Photo'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -36,31 +37,29 @@ export function CategoryGrid() {
                   ))
                 : data.map((category, i) => (
                     <li key={category.slug} className={tile(i, data.length)}>
-                      <Link to={`/shop/${category.slug}`} className="group absolute inset-0 flex flex-col">
-                        <span className="relative flex-1 overflow-hidden">
-                          {/* A photo from src/assets/site/category-<slug>.jpg when there is one */}
-                          {sitePhoto(`category-${category.slug}`) ? (
-                            <img
-                              src={sitePhoto(`category-${category.slug}`)}
-                              alt=""
-                              loading="lazy"
-                              className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            />
-                          ) : (
+                      <Link to={`/shop/${category.slug}`} className="group absolute inset-0 block overflow-hidden">
+                        <Photo
+                          src={sitePhoto(`category-${category.slug}`)}
+                          sizes={isWide(i, data.length) ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
+                          className="absolute inset-0 size-full transition-transform duration-700 ease-out group-hover:scale-105"
+                          fallback={
                             <ProductArt
                               kind={category.kind}
                               color={TILE_COLOURS[i % TILE_COLOURS.length]}
                               fit="meet"
-                              className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2"
+                              className="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover:scale-105"
                             />
-                          )}
-                        </span>
-                        <span className="flex items-end justify-between gap-2 bg-white p-3 transition-colors duration-300 group-hover:bg-charcoal group-hover:text-white md:p-4">
+                          }
+                        />
+                        <span className="absolute inset-0 bg-linear-to-t from-charcoal/85 via-charcoal/15 to-transparent" aria-hidden="true" />
+                        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-white md:p-5">
                           <span>
-                            <span className="block font-heading text-h4 md:text-h3">{category.name}</span>
-                            <span className="text-xs text-muted transition-colors duration-300 group-hover:text-light-grey">{category.productCount} products</span>
+                            <span className="block font-heading text-h3 uppercase md:text-h2">{category.name}</span>
+                            <span className="text-xs text-light-grey">{category.productCount} products</span>
                           </span>
-                          <ArrowUpRight className="size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange text-charcoal transition-transform duration-300 group-hover:rotate-45">
+                            <ArrowUpRight className="size-5" aria-hidden="true" />
+                          </span>
                         </span>
                       </Link>
                     </li>

@@ -8,6 +8,8 @@ import { FormError } from '@/components/feedback/ErrorState'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Input } from '@/components/ui/Input'
+import { Photo } from '@/components/ui/Photo'
+import { sitePhoto } from '@/utils/sitePhotos'
 import { emailField } from '@/utils/validation'
 
 const schema = z.object({ email: emailField })
@@ -17,8 +19,10 @@ export default function Newsletter() {
   const signup = useMutation({ mutationFn: (values: z.infer<typeof schema>) => subscribe(values.email) })
 
   return (
-    <section className="surface-dark py-14 md:py-20">
-      <Container className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-end">
+    <section className="surface-dark relative overflow-hidden py-14 md:py-24">
+      <Photo src={sitePhoto('newsletter')} className="absolute inset-0 size-full opacity-40" />
+      <div className="absolute inset-0 bg-linear-to-r from-charcoal via-charcoal/85 to-charcoal/50" aria-hidden="true" />
+      <Container className="relative grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-end">
         <div>
           <p className="font-heading text-eyebrow text-orange uppercase">Newsletter</p>
           <h2 className="mt-3 font-heading text-h1 uppercase">Join the team</h2>

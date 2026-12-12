@@ -13,6 +13,7 @@ type ProductImageProps = {
   priority?: boolean // true only for the main above-the-fold image
   sizes?: string
   decorative?: boolean
+  contain?: boolean // whole picture, no background, instead of filling the box (full-screen view)
   className?: string
 }
 
@@ -27,6 +28,7 @@ export function ProductImage({
   priority = false,
   sizes = '(min-width: 1024px) 25vw, 50vw',
   decorative = false,
+  contain = false,
   className,
 }: ProductImageProps) {
   const [failed, setFailed] = useState('')
@@ -34,7 +36,7 @@ export function ProductImage({
   const alt = decorative ? '' : name
 
   if (!src || src === failed) {
-    return <ProductArt kind={kind} color={colorHex} view={view} label={alt} className={cn('size-full', className)} />
+    return <ProductArt kind={kind} color={colorHex} view={view} label={alt} fit={contain ? 'meet' : 'slice'} bare={contain} className={cn('size-full', className)} />
   }
 
   return (
@@ -50,7 +52,7 @@ export function ProductImage({
       decoding="async"
       draggable={false}
       onError={() => setFailed(src)}
-      className={cn('size-full bg-light-grey object-cover', className)}
+      className={cn('size-full bg-light-grey', contain ? 'object-contain' : 'object-cover', className)}
     />
   )
 }

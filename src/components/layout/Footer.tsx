@@ -58,7 +58,12 @@ export function Footer() {
           <p>
             © {YEAR} {SITE_NAME}. Prices in INR, inclusive of all taxes.
           </p>
-          <p>UPI · Cards · Net banking · Cash on Delivery{USE_MOCK && ' · Showing sample data'}</p>
+          <p>
+            UPI · Cards · Net banking · Cash on Delivery{USE_MOCK && ' · Showing sample data'} · Photos from{' '}
+            <a href="https://unsplash.com" className="underline underline-offset-2 hover:text-white">
+              Unsplash
+            </a>
+          </p>
         </Container>
       </div>
     </footer>

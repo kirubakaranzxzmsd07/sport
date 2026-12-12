@@ -9,6 +9,7 @@ import { Logo } from '@/components/ui/Logo'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartFly } from '@/components/cart/CartFly'
 import { useMe } from '@/hooks/useAuth'
+import { useScrolledPast } from '@/hooks/useScrolledPast'
 import { useCart, useUi, useWishlist } from '@/store/shop'
 import { cn } from '@/utils/cn'
 import { NAV, SITE_NAME } from '@/utils/site'
@@ -38,11 +39,12 @@ export function Header() {
   const { data: user } = useMe()
   const cartRef = useRef<HTMLSpanElement>(null)
   const [bump, setBump] = useState(0)
+  const scrolled = useScrolledPast(8)
   const icon = 'size-6'
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-light-grey bg-white">
+      <header className={cn('sticky top-0 z-30 border-b bg-white/95 backdrop-blur transition-shadow duration-300', scrolled ? 'border-transparent shadow-[0_6px_20px_-10px_rgb(23_26_28/0.25)]' : 'border-light-grey')}>
         <Container className="flex h-16 items-center gap-1 md:gap-3">
           <Button variant="ghost" size="icon" className="-ml-3 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
             <Menu className={icon} strokeWidth={1.75} aria-hidden="true" />
