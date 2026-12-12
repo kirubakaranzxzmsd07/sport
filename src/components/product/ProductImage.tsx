@@ -1,0 +1,50 @@
+import type { ProductKind } from '@/types'
+import { cn } from '@/utils/cn'
+import { imageSrcSet, imageUrl } from '@/utils/images'
+import { ProductArt } from './ProductArt'
+
+type ProductImageProps = {
+  kind: ProductKind
+  images: string[]
+  name: string
+  colorHex: string
+  view?: number
+  priority?: boolean // true only for the main above-the-fold image
+  sizes?: string
+  decorative?: boolean
+  className?: string
+}
+
+// A real photo when the product has one (responsive sizes, lazy unless it's the main image),
+// otherwise the drawn placeholder art
+export function ProductImage({
+  kind,
+  images,
+  name,
+  colorHex,
+  view = 0,
+  priority = false,
+  sizes = '(min-width: 1024px) 25vw, 50vw',
+  decorative = false,
+  className,
+}: ProductImageProps) {
+  const src = images[view] ?? images[0]
+  const alt = decorative ? '' : name
+
+  if (!src) return <ProductArt kind={kind} color={colorHex} view={view} label={alt} className={cn('size-full', className)} />
+
+  return (
+    <img
+      src={imageUrl(src, 800)}
+      srcSet={imageSrcSet(src)}
+      sizes={sizes}
+      width={800}
+      height={1000}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
+      className={cn('size-full bg-light-grey object-cover', className)}
+    />
+  )
+}

@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/* Dark sections (hero, campaign, footer) use the `surface-dark` class.
+   Components use the `on-dark:` variant to adapt inside them. */
+@custom-variant on-dark (&:where(.surface-dark, .surface-dark *));
+
+@theme {
+  /* Colour: brand palette only, Tailwind's default colours are removed */
+  --color-*: initial;
+  --color-charcoal: #171a1c;
+  --color-orange: #f05a28;
+  --color-white: #ffffff;
+  --color-off-white: #f6f6f3;
+  --color-steel: #777d82;
+  --color-light-grey: #e7e9e7;
+  --color-dark-grey: #292e32;
+  --color-muted-orange: #fce9e1;
+  --color-muted: #6b7075; /* Steel Grey darkened so small text passes WCAG AA */
+  --color-success: #23865b;
+  --color-error: #d64545;
+  --color-warning: #d99a27;
+  --color-info: #3478b8;
+
+  /* Fonts: self-hosted with @fontsource (imported in main.tsx) */
+  --font-heading: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* Type scale: headings grow smoothly from mobile to large desktop */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+  --text-eyebrow--font-weight: 600;
+  --text-h4: 1.125rem;
+  --text-h4--line-height: 1.3;
+  --text-h4--font-weight: 600;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-h2: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 700;
+  --text-h1: clamp(2rem, 1.3rem + 2.8vw, 3.75rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 700;
+  --text-display: clamp(2.75rem, 1.2rem + 6.4vw, 7rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 700;
+
+  /* Shape: small radii keep the look sharp */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(23 26 28 / 0.06);
+  --shadow-md: 0 8px 24px rgb(23 26 28 / 0.08);
+  --shadow-lg: 0 24px 48px rgb(23 26 28 / 0.18);
+
+  /* Layout: mobile first. md = tablet, lg = desktop, xl = large desktop */
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+  --container-page: 90rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-off-white);
+    color: var(--color-charcoal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  /* One focus style everywhere: orange is 3:1 or more on white, off-white and charcoal.
+     The default outline colour is already orange so the ring never fades in from another colour. */
+  * {
+    outline-color: var(--color-orange);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-orange);
+    color: var(--color-charcoal);
+  }
+}
+
+@utility surface-dark {
+  background-color: var(--color-charcoal);
+  color: var(--color-white);
+}
+
+/* Orange underline that grows on hover, for navigation and text links */
+@utility link-underline {
+  background: linear-gradient(var(--color-orange), var(--color-orange)) no-repeat 0 100% / 0 2px;
+  transition: background-size 200ms var(--ease-out);
+
+  &:hover,
+  &:focus-visible,
+  &[aria-current='page'] {
+    background-size: 100% 2px;
+  }
+}
+
+/* Loading placeholder with a soft moving highlight */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-light-grey);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
