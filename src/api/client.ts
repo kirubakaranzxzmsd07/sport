@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { AxiosError, type AxiosResponse } from 'axios'
 
 // Sample data runs in development unless VITE_USE_MOCK=false. A production build only uses it
 // when VITE_USE_MOCK=true is set on purpose (for a demo); otherwise it is left out of the bundle.
@@ -17,7 +17,16 @@ if (USE_MOCK) {
 }
 
 // A 401 outside the login calls means the session ran out
-api.interceptors.response.use(undefined, (error) => {
+// A web page instead of data means there is no API behind this address yet,
+// so treat it as a server error (the page then shows its error message and Retry)
+function rejectPages(response: AxiosResponse) {
+  if (typeof response.data === 'string' && response.data.trimStart().startsWith('<')) {
+    throw new AxiosError('Server error', AxiosError.ERR_BAD_RESPONSE, response.config, response.request, { ...response, status: 502 })
+  }
+  return response
+}
+
+api.interceptors.response.use(rejectPages, (error) => {
   const url: string = error.config?.url ?? ''
   if (error.response?.status === 401 && !url.startsWith('/auth')) {
     window.dispatchEvent(new Event('session-expired'))
